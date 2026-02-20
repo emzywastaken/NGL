@@ -13,12 +13,12 @@ use tokio::sync::mpsc;
 
 pub mod schema;
 
-static KEY_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r#"<Key>([^<]+)</Key>"#).unwrap());
+static KEY_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"<Key>([^<]+)</Key>"#).unwrap());
 static RELEASE_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"^nixpkgs/([^/]+)/packages\.json\.br$"#).unwrap());
-static CONTINUATION_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r#"<NextContinuationToken>([^<]+)</NextContinuationToken>"#).unwrap());
+static CONTINUATION_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"<NextContinuationToken>([^<]+)</NextContinuationToken>"#).unwrap()
+});
 static PREFIX_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"<Prefix>(nixpkgs/[^<]+/)</Prefix>"#).unwrap());
 
@@ -76,9 +76,7 @@ impl NixPkgs {
             let body = self.fetch_s3_listing(None).await?;
             for cap in PREFIX_RE.captures_iter(&body) {
                 let prefix = cap.get(1).unwrap().as_str();
-                let release = prefix
-                    .trim_start_matches("nixpkgs/")
-                    .trim_end_matches('/');
+                let release = prefix.trim_start_matches("nixpkgs/").trim_end_matches('/');
                 releases.push(release.to_string());
             }
         }
@@ -110,9 +108,7 @@ impl NixPkgs {
             )));
         }
 
-        resp.text()
-            .await
-            .map_err(|e| DbErr::Custom(e.to_string()))
+        resp.text().await.map_err(|e| DbErr::Custom(e.to_string()))
     }
 
     async fn fetch_packages_for_release(

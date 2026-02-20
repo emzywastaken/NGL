@@ -6,7 +6,7 @@ use crate::{
         enums::{documentation_format::DocumentationFormat, language::Language},
     },
     providers::{
-        Provider, ProviderEvent, ProviderInformation, EventChannel, noogle::schema::NoogleResponse,
+        EventChannel, Provider, ProviderEvent, ProviderInformation, noogle::schema::NoogleResponse,
     },
     schema::NGLDataKind,
 };
@@ -67,17 +67,19 @@ impl Provider for Noogle {
                     .unwrap_or_default()
                 });
 
-                channel.send(ProviderEvent::Function(function::ActiveModel {
-                    id: NotSet,
-                    name: Set(doc.meta.title.clone()),
-                    provider_name: Set("noogle".to_owned()),
-                    format: Set(DocumentationFormat::Markdown),
-                    signature: Set(doc.meta.signature.clone()),
-                    data: Set(content.clone()),
-                    source_url: Set(source_url),
-                    source_code_url: Set(source_code_url),
-                    aliases: Set(aliases),
-                })).await;
+                channel
+                    .send(ProviderEvent::Function(function::ActiveModel {
+                        id: NotSet,
+                        name: Set(doc.meta.title.clone()),
+                        provider_name: Set("noogle".to_owned()),
+                        format: Set(DocumentationFormat::Markdown),
+                        signature: Set(doc.meta.signature.clone()),
+                        data: Set(content.clone()),
+                        source_url: Set(source_url),
+                        source_code_url: Set(source_code_url),
+                        aliases: Set(aliases),
+                    }))
+                    .await;
             }
 
             if fetch_examples && !content.is_empty() {
@@ -102,12 +104,14 @@ impl Provider for Noogle {
                             if current_lang.as_deref() == Some("nix")
                                 && !current_code.trim().is_empty()
                             {
-                                channel.send(ProviderEvent::Example(example::ActiveModel {
-                                    id: NotSet,
-                                    provider_name: Set("noogle".to_owned()),
-                                    language: Set(Some(Language::Nix)),
-                                    data: Set(current_code.clone()),
-                                })).await;
+                                channel
+                                    .send(ProviderEvent::Example(example::ActiveModel {
+                                        id: NotSet,
+                                        provider_name: Set("noogle".to_owned()),
+                                        language: Set(Some(Language::Nix)),
+                                        data: Set(current_code.clone()),
+                                    }))
+                                    .await;
                             }
                         }
                         _ => {}

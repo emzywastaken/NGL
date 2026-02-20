@@ -1,6 +1,6 @@
 use crate::db::entities::option as option_entity;
 use crate::db::enums::documentation_format::DocumentationFormat;
-use crate::providers::{ProviderEvent, ProviderInformation, EventChannel};
+use crate::providers::{EventChannel, ProviderEvent, ProviderInformation};
 use crate::schema::NGLDataKind;
 use crate::utils::{fetch_source, html_to_markdown};
 use scraper::{ElementRef, Html, Selector};
@@ -33,15 +33,17 @@ impl RenderDocsProvider {
                 .raw_html
                 .map(|h| html_to_markdown(&h))
                 .unwrap_or_default();
-            channel.send(ProviderEvent::Option(option_entity::ActiveModel {
-                id: NotSet,
-                provider_name: Set(self.info.name.clone()),
-                name: Set(opt.name),
-                type_signature: Set(opt.option_type),
-                default_value: Set(opt.default),
-                format: Set(DocumentationFormat::Markdown),
-                data: Set(markdown),
-            })).await;
+            channel
+                .send(ProviderEvent::Option(option_entity::ActiveModel {
+                    id: NotSet,
+                    provider_name: Set(self.info.name.clone()),
+                    name: Set(opt.name),
+                    type_signature: Set(opt.option_type),
+                    default_value: Set(opt.default),
+                    format: Set(DocumentationFormat::Markdown),
+                    data: Set(markdown),
+                }))
+                .await;
         }
 
         Ok(())

@@ -4,7 +4,7 @@ use sea_orm::DbErr;
 
 use crate::{
     NGLDataKind,
-    providers::{Provider, ProviderInformation, EventChannel},
+    providers::{EventChannel, Provider, ProviderInformation},
     utils::fetch_source,
 };
 

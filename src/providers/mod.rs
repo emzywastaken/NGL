@@ -5,8 +5,8 @@ pub mod channel;
 pub mod meta;
 pub mod provider;
 
-pub use provider::Provider;
 pub use channel::{EventChannel, ProviderEvent, SyncCounts, create_event_channel};
+pub use provider::Provider;
 
 #[cfg(feature = "example")]
 pub mod example;
