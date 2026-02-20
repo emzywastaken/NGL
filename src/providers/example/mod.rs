@@ -11,6 +11,7 @@ use crate::{
     schema::NGLDataKind,
 };
 use async_trait::async_trait;
+use macros::ProviderInfo;
 use pulldown_cmark::{CodeBlockKind, Event, Parser, Tag, TagEnd};
 use sea_orm::{ActiveValue::*, DbErr};
 use std::sync::Arc;
@@ -19,29 +20,20 @@ static PROVIDER_NAME: &str = "example";
 // structs implementing providers are kept instantiatable as more advanced providers
 // leverage their own state in certain instances. You likely won't need to use self when
 // writing your provider.
-#[derive(Default)]
+// TODO: ProviderInfo derive should support idents not just literals.
+#[derive(Default, ProviderInfo)]
+#[provider(
+    name = "example",
+    source = "https://example.com",
+    kinds = [Function],
+    sync_interval_hours = 10_000,
+)]
 pub struct Example;
 
 // Unfortunately, trait expansion makes the provider trait unwieldly to auto build impl stubs for it,
 // Example is to make it easier to get setup
 #[async_trait]
 impl Provider for Example {
-    /// Lets create a provider that creates a single function in the db called banana
-    /// If you would like to view the result of this example, make sure the `example` feature is enabled in the cargo.toml
-    /// then run `cargo run -- --kinds function banana` and it should pop up!
-    fn get_info(&self) -> ProviderInformation {
-        ProviderInformation {
-            /// Name of the provider, needs to be unique provider name.
-            name: PROVIDER_NAME.to_string(),
-            /// Provided by example.com :)
-            source: "example.com".to_string(),
-            /// Supports providing function documentation only
-            kinds: vec![NGLDataKind::Function],
-            /// Syncs one time, and then virtually never syncs again :p
-            sync_interval_hours: Some(u32::MAX),
-        }
-    }
-
     /// To make your life a little easier i'll explain this bit here.
     /// NGL does a lot behind the scene to make writing code to fetch from remote sources
     /// and give it to the database easier, but if you don't know what it's doing this can be overwhelming

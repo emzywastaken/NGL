@@ -2,6 +2,7 @@ use crate::providers::{EventChannel, Provider, ProviderEvent};
 use crate::schema::NGLDataKind;
 use async_trait::async_trait;
 use brotli2::read::BrotliDecoder;
+use macros::ProviderInfo;
 use regex::Regex;
 use sea_orm::ActiveValue::*;
 use sea_orm::DbErr;
@@ -22,20 +23,17 @@ static CONTINUATION_RE: LazyLock<Regex> = LazyLock::new(|| {
 static PREFIX_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"<Prefix>(nixpkgs/[^<]+/)</Prefix>"#).unwrap());
 
-#[derive(Default)]
+#[derive(Default, ProviderInfo)]
+#[provider(
+    name = "nixpkgs",
+    name = "nixpkgs",
+    source = "https://releases.nixos.org/nixpkgs/",
+    sync_interval_hours = 24
+)]
 pub struct NixPkgs {}
 
 #[async_trait]
 impl Provider for NixPkgs {
-    fn get_info(&self) -> super::ProviderInformation {
-        super::ProviderInformation {
-            kinds: vec![NGLDataKind::Package],
-            name: "nixpkgs".to_string(),
-            source: "https://releases.nixos.org/nixpkgs/".to_string(),
-            sync_interval_hours: Some(24),
-        }
-    }
-
     async fn sync(&mut self, channel: &EventChannel, kinds: &[NGLDataKind]) -> Result<(), DbErr> {
         if !kinds.contains(&NGLDataKind::Package) {
             return Ok(());

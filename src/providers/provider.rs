@@ -12,8 +12,7 @@ use crate::{
     providers::{EventChannel, ProviderInformation, create_event_channel},
 };
 
-#[async_trait]
-pub trait Provider: Send {
+pub trait ProviderInfo {
     /// Returns metadata about this provider.
     /// It's important that each provider has a unique name, as this is used
     /// to create its database table. :)
@@ -28,7 +27,10 @@ pub trait Provider: Send {
     /// }
     /// ```
     fn get_info(&self) -> ProviderInformation;
+}
 
+#[async_trait]
+pub trait Provider: ProviderInfo {
     /// The role of the provider is to
     /// 1. Advertise what kind of data it can provide through `get_info()`
     /// 2. Pull raw data from a source, transform it into our internal format, and emit it through the provided emitter.

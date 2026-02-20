@@ -3,6 +3,7 @@
 // Massive credit to nix-search-tv for the idea of config based templates.
 // https://github.com/3timeslazy/nix-search-tv
 use crate::providers::EventChannel;
+use crate::providers::provider::ProviderInfo;
 use crate::providers::{Provider, ProviderInformation};
 use crate::schema::NGLDataKind;
 use serde::Deserialize;
@@ -65,7 +66,7 @@ impl TemplateProviderConfig {
     }
 }
 
-pub trait ConfigProvider: Send {
+pub trait ConfigProvider: ProviderInfo + Send {
     fn provider_info(&self) -> &ProviderInformation;
 
     fn sync(
@@ -75,12 +76,14 @@ pub trait ConfigProvider: Send {
     ) -> impl std::future::Future<Output = Result<(), sea_orm::DbErr>> + Send;
 }
 
-#[async_trait::async_trait]
-impl<T: ConfigProvider> Provider for T {
+impl<T: ConfigProvider> ProviderInfo for T {
     fn get_info(&self) -> ProviderInformation {
         self.provider_info().clone()
     }
+}
 
+#[async_trait::async_trait]
+impl<T: ConfigProvider> Provider for T {
     async fn sync(
         &mut self,
         channel: &EventChannel,

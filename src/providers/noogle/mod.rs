@@ -5,31 +5,28 @@ use crate::{
         entities::{example, function},
         enums::{documentation_format::DocumentationFormat, language::Language},
     },
-    providers::{
-        EventChannel, Provider, ProviderEvent, ProviderInformation, noogle::schema::NoogleResponse,
-    },
+    providers::{EventChannel, Provider, ProviderEvent, noogle::schema::NoogleResponse},
     schema::NGLDataKind,
 };
+
 use async_trait::async_trait;
+use macros::ProviderInfo;
 use pulldown_cmark::{CodeBlockKind, Event, Parser, Tag, TagEnd};
 use sea_orm::{ActiveValue::*, DbErr};
 
 static ENDPOINT_URL: &str = "https://noogle.dev/api/v1/data";
 
-#[derive(Default)]
+#[derive(Default, ProviderInfo)]
+#[provider(
+    name = "noogle",
+    source = "https://noogle.dev",
+    kinds = [Function, Example],
+    sync_interval_hours = 24
+)]
 pub struct Noogle;
 
 #[async_trait]
 impl Provider for Noogle {
-    fn get_info(&self) -> ProviderInformation {
-        ProviderInformation {
-            name: "noogle".to_string(),
-            source: "https://noogle.dev".to_string(),
-            kinds: vec![NGLDataKind::Function, NGLDataKind::Example],
-            sync_interval_hours: Some(24),
-        }
-    }
-
     async fn sync(&mut self, channel: &EventChannel, kinds: &[NGLDataKind]) -> Result<(), DbErr> {
         let response = reqwest::get(ENDPOINT_URL)
             .await
